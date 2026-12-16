@@ -1,5 +1,8 @@
 server:
   port: 20301
+  # nginx 뒤에서 돌기 때문에, nginx 가 넘겨준 X-Forwarded-Proto/For 를 믿고 "원래 요청은 https" 로 처리한다
+  # (없으면 브라우저의 https 출처와 Spring 이 보는 http 가 달라 POST 가 CORS 403, Swagger 도 http 주소로 호출)
+  forward-headers-strategy: native
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
