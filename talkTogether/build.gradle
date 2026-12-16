@@ -31,6 +31,9 @@ dependencies {
 
     implementation 'io.minio:minio:8.5.7'
 
+    // DB 스키마를 src/main/resources/db/migration 의 SQL 파일로 관리 (버전은 Spring Boot 가 맞춰줌)
+    implementation 'org.flywaydb:flyway-core'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testCompileOnly 'org.projectlombok:lombok:1.18.30'
     testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
