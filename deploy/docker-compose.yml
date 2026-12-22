@@ -21,6 +21,21 @@ services:
     image: ${ECR_REGISTRY}/ttg-ui:${UI_TAG}
     restart: unless-stopped
 
+  # AI 클라이언트(Claude 등)용 읽기 전용 MCP 서버. 소스는 TTG-MCP 저장소
+  # .env 값이 빠져도 api/ui 배포는 막지 않도록 :? 를 쓰지 않는다 (mcp 만 시작에 실패하고 로그에 이유가 남는다)
+  mcp:
+    image: ${ECR_REGISTRY}/ttg-mcp:${MCP_TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      MCP_TOKENS: ${MCP_TOKENS:-}
+      MCP_ALLOWED_HOSTS: talktogether-moon.com
+      DB_HOST: ${DB_HOST}
+      DB_NAME: ttg_database
+      # dbadmin 이 아니라 읽기 전용 계정을 쓴다 (TTG-MCP 의 sql/create-mcp-role.sql)
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=5000"
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped

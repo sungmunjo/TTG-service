@@ -50,12 +50,15 @@ pipeline {
                     sh '''
                         SSH="ssh -o StrictHostKeyChecking=accept-new ubuntu@$APP_HOST"
                         # compose/nginx 설정도 저장소에서 관리하므로 매번 같이 올린다 (.env 는 서버에만 있음)
+                        # default.conf 만 바뀌면 compose 가 nginx 를 다시 만들지 않으므로, 문법 검사 후 reload 로 반영한다
                         scp -o StrictHostKeyChecking=accept-new -r deploy/docker-compose.yml deploy/nginx ubuntu@$APP_HOST:$DEPLOY_DIR/
                         $SSH "cd $DEPLOY_DIR \
                           && sed -i 's/^API_TAG=.*/API_TAG=$TAG/' .env \
                           && aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY \
                           && docker compose pull api \
                           && docker compose up -d --remove-orphans \
+                          && docker compose exec -T nginx nginx -t \
+                          && docker compose exec -T nginx nginx -s reload \
                           && docker image prune -f"
                     '''
                 }
