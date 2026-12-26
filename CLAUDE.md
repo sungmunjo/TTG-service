@@ -40,7 +40,7 @@ com.kr.moon.talktogether/
 │       ├── controller/    # AccountInfoController — GET /v1/users
 │       └── service/       # One subdirectory per operation (get_user_info, get_user_list, post_save_user)
 │                          # Each has Service + In/Out DTOs
-└── global/                # Empty, reserved for future cross-cutting concerns
+└── global/                # ApiException + ApiExceptionHandler (error JSON for all controllers)
 ```
 
 ### API Endpoints
@@ -51,6 +51,8 @@ com.kr.moon.talktogether/
 | POST | `/v1/auth/login` | Public | Login, returns `accessToken` + `refreshToken` |
 | POST | `/v1/auth/refresh` | Public | Rotates the refresh token, returns both new tokens |
 | POST | `/v1/auth/logout` | Public | Deletes the refresh token |
+| POST | `/v1/files/images` | JWT | Multipart `file` (JPG/PNG/WebP, max 5MB) stored in S3, returns `{path}` |
+| POST | `/v1/group/create` | JWT | JSON `{groupName, groupDescription, groupImagePath}`; `groupImagePath` is the `path` above, uploaded by the same user |
 | GET | `/v1/users` | ADMIN | List all users |
 | GET | `/swagger-ui/**` | Public | Swagger UI |
 | GET | `/v3/api-docs/**` | Public | OpenAPI spec |

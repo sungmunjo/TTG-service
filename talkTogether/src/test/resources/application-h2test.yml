@@ -1,0 +1,30 @@
+# 테스트/로컬 확인 전용 설정 (운영 jar 에는 포함되지 않는다). 실제 DB 대신 메모리 H2 를 쓴다.
+# 아래 JWT/스토리지 값은 모두 더미다.
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:${random.uuid};MODE=PostgreSQL;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS ttg_service
+    username: sa
+    password: ""
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: INFO
+jwt:
+  # base64("test-only-dummy-jwt-secret-0123456789")
+  secret: dGVzdC1vbmx5LWR1bW15LWp3dC1zZWNyZXQtMDEyMzQ1Njc4OQ==
+  access-token-expiration: 3600000
+  refresh-token-expiration: 86400000
+storage:
+  endpoint: http://localhost:9000
+  region: us-east-1
+  access-key: dummy
+  secret-key: dummy-secret
+  bucket: test
