@@ -30,14 +30,14 @@ All commands run from `talkTogether/` directory:
 
 ```
 com.kr.moon.talktogether/
-├── auth/                  # JWT authentication (login endpoint, filter, token provider)
+├── auth/                  # JWT authentication (login/register/refresh/logout endpoints, filter, token provider)
 ├── config/                # SecurityConfig (JWT filter chain, CORS, public routes)
 │                          # WebConfig (CORS for /v1/**)
 ├── user/
 │   ├── entity/            # Users.java (active), Account.java (legacy, unused)
 │   ├── repository/        # UsersRepository (active), AccountRepository (unused)
 │   └── user_info/
-│       ├── controller/    # AccountInfoController — GET/POST /v1/users
+│       ├── controller/    # AccountInfoController — GET /v1/users
 │       └── service/       # One subdirectory per operation (get_user_info, get_user_list, post_save_user)
 │                          # Each has Service + In/Out DTOs
 └── global/                # Empty, reserved for future cross-cutting concerns
@@ -47,17 +47,21 @@ com.kr.moon.talktogether/
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/api/auth/login` | Public | Login, returns JWT |
-| POST | `/v1/users` | Public | Register new user |
-| GET | `/v1/users` | Public | List all users |
+| POST | `/v1/auth/register` | Public | Register new user, always as `CUSTOMER` (400 missing field, 409 duplicate email) |
+| POST | `/v1/auth/login` | Public | Login, returns `accessToken` + `refreshToken` |
+| POST | `/v1/auth/refresh` | Public | Rotates the refresh token, returns both new tokens |
+| POST | `/v1/auth/logout` | Public | Deletes the refresh token |
+| GET | `/v1/users` | ADMIN | List all users |
 | GET | `/swagger-ui/**` | Public | Swagger UI |
 | GET | `/v3/api-docs/**` | Public | OpenAPI spec |
 
 All other endpoints require a valid JWT `Authorization: Bearer <token>` header.
 
+Auth endpoint failures return `{"message": "<Korean text>"}` via `AuthExceptionHandler`, which applies to `AuthController` only.
+
 ### Authentication Flow
 
-1. Client posts credentials to `/api/auth/login`
+1. Client posts credentials to `/v1/auth/login`
 2. `AuthService` validates user via `UsersRepository`
 3. `JwtProvider` generates a signed HS256 token
 4. `JwtAuthFilter` intercepts subsequent requests and validates tokens before `UsernamePasswordAuthenticationFilter`
@@ -71,7 +75,5 @@ Each user operation follows a consistent structure:
 
 ### Known Issues
 
-- `JwtProvider.validateToken()` always returns `true` — token validation is not fully implemented
-- Passwords are stored and compared in plain text — no hashing
 - `Account` entity and `AccountRepository` are legacy duplicates of `Users`/`UsersRepository` and can be removed
 - CORS is configured redundantly in both `SecurityConfig` and `WebConfig`

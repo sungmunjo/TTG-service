@@ -35,17 +35,18 @@ public class SecurityConfig {
                                 "/v1/auth/register",
                                 "/v1/auth/refresh",
                                 "/v1/auth/logout",
-                                "/v1/users",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
+                        .requestMatchers("/v1/users").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, e) ->
                                 response.sendError(401, "Unauthorized"))
                         .accessDeniedHandler((request, response, e) ->
-                                response.sendError(403, "Forbidden"))
+                                // sendError 는 /error 로 재전송되면서 401 로 바뀐다
+                                response.setStatus(403))
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

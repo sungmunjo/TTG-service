@@ -29,9 +29,8 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<Map<String, String>> refresh(@RequestBody Map<String, String> body) {
-        String newAccessToken = authService.refresh(body.get("refreshToken"));
-        return ResponseEntity.ok(Map.of("accessToken", newAccessToken));
+    public LoginResponse refresh(@RequestBody Map<String, String> body) {
+        return authService.refresh(body.get("refreshToken"));
     }
 
     @PostMapping("/logout")

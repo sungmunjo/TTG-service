@@ -17,7 +17,10 @@ public class UserInfoGetUserInfo {
         UserInfoGetUserInfoOut output = new UserInfoGetUserInfoOut();
 
         Users user = usersRepository.findUserByUserEmail(input.getEmail());
-        output.setUserDetails(new CustomUserDetails(user));
+        // 사용자가 없으면 userDetails 는 null 이다
+        if (user != null) {
+            output.setUserDetails(new CustomUserDetails(user));
+        }
         return output;
     }
 }
