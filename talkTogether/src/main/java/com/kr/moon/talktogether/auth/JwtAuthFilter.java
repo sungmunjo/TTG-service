@@ -39,11 +39,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
             UserDetails userDetails = userInfoGetUserInfo.getUserInfoByEmail(reqIn).getUserDetails();
 
-            var auth = new UsernamePasswordAuthenticationToken(
-                    userDetails, null, userDetails.getAuthorities()
-            );
+            // 토큰은 유효해도 사용자가 삭제됐을 수 있다. 이때는 미인증 상태로 계속 진행한다
+            if (userDetails != null) {
+                var auth = new UsernamePasswordAuthenticationToken(
+                        userDetails, null, userDetails.getAuthorities()
+                );
 
-            SecurityContextHolder.getContext().setAuthentication(auth);
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
         }
 
         filterChain.doFilter(request, response);

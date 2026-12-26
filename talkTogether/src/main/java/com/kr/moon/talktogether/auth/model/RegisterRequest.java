@@ -7,5 +7,4 @@ public class RegisterRequest {
     private String name;
     private String userEmail;
     private String password;
-    private boolean isAdmin = false;
 }

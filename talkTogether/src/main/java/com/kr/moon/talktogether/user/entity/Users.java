@@ -1,5 +1,6 @@
 package com.kr.moon.talktogether.user.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,8 @@ public class Users {
 
     private String userEmail;
 
+    // 해시라도 API 응답에 나가면 안 된다
+    @JsonIgnore
     @Column(name="password")
     private String password;
 
