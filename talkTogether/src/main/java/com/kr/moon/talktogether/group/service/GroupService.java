@@ -6,6 +6,7 @@ import com.kr.moon.talktogether.group.entity.GroupMember;
 import com.kr.moon.talktogether.group.entity.GroupRole;
 import com.kr.moon.talktogether.group.model.GroupCreateRequest;
 import com.kr.moon.talktogether.group.model.GroupCreateResponse;
+import com.kr.moon.talktogether.group.model.MyGroupResponse;
 import com.kr.moon.talktogether.group.repository.GroupMemberRepository;
 import com.kr.moon.talktogether.group.repository.GroupRepository;
 import com.kr.moon.talktogether.storage.StorageService;
@@ -15,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -66,5 +69,23 @@ public class GroupService {
         output.setGroupImagePath(imagePath);
         output.setGroupImageUrl(storageService.getImageUrl(imagePath));
         return output;
+    }
+
+    /** 사용자가 만들었거나 참여한 그룹 목록 */
+    @Transactional(readOnly = true)
+    public List<MyGroupResponse> getMyGroups(Users user) {
+        return groupMemberRepository.findMyGroups(user.getUserId()).stream()
+                .map(row -> {
+                    Group group = row.getJoinedGroup();
+                    return new MyGroupResponse(
+                            group.getGroupId(),
+                            group.getGroupName(),
+                            group.getDescription(),
+                            storageService.getImageUrl(group.getGroupImagePath()),
+                            row.getMyRole(),
+                            row.getMemberCount(),
+                            row.getMyJoinedAt());
+                })
+                .toList();
     }
 }
