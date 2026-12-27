@@ -53,6 +53,8 @@ com.kr.moon.talktogether/
 | POST | `/v1/auth/logout` | Public | Deletes the refresh token |
 | POST | `/v1/files/images` | JWT | Multipart `file` (JPG/PNG/WebP, max 5MB) stored in S3, returns `{path}` |
 | POST | `/v1/group/create` | JWT | JSON `{groupName, groupDescription, groupImagePath}`; `groupImagePath` is the `path` above, uploaded by the same user |
+| GET | `/v1/group/my` | JWT | Groups the caller belongs to, newest first, without `DELETED` ones; includes role, member count and a 1-hour image URL |
+| GET | `/v1/users/me` | JWT | Caller's own `{userEmail, name}` |
 | GET | `/v1/users` | ADMIN | List all users |
 | GET | `/swagger-ui/**` | Public | Swagger UI |
 | GET | `/v3/api-docs/**` | Public | OpenAPI spec |
