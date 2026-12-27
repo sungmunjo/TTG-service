@@ -1,0 +1,30 @@
+# 테스트/로컬 확인 전용 설정 (운영 jar 에는 포함되지 않는다). 실제 DB 대신 메모리 H2 를 쓴다.
+# 비밀값은 적어두지 않고 실행할 때마다 임의로 만든다.
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:${random.uuid};MODE=PostgreSQL;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS ttg_service
+    username: sa
+    password: ""
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: INFO
+jwt:
+  # 16진수 64자. Base64 로 풀면 48바이트라 HS256 의 최소 길이(32바이트)를 넘는다
+  secret: ${random.value}${random.value}
+  access-token-expiration: 3600000
+  refresh-token-expiration: 86400000
+storage:
+  endpoint: http://localhost:9000
+  region: us-east-1
+  access-key: dummy
+  secret-key: ${random.value}
+  bucket: test

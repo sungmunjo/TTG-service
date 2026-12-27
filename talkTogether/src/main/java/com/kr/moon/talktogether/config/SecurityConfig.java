@@ -1,6 +1,7 @@
 package com.kr.moon.talktogether.config;
 
 import com.kr.moon.talktogether.auth.JwtAuthFilter;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // 서버 내부의 /error 재전송까지 막으면 404, 415, 500 등이 모두 401 로 바뀐다
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 "/v1/auth/login",
                                 "/v1/auth/register",
@@ -45,8 +48,7 @@ public class SecurityConfig {
                         .authenticationEntryPoint((request, response, e) ->
                                 response.sendError(401, "Unauthorized"))
                         .accessDeniedHandler((request, response, e) ->
-                                // sendError 는 /error 로 재전송되면서 401 로 바뀐다
-                                response.setStatus(403))
+                                response.sendError(403, "Forbidden"))
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
